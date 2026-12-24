@@ -1,0 +1,9 @@
+{
+  "name": "TableFoodInfo",
+  "version_number": "1.0.0",
+  "website_url": "",
+  "description": "Shows health, stamina, eitr and modded bonuses when you look at feasts and foods on the table. / Mostra vida, vigor, \u00e9ter e b\u00f4nus de mods ao olhar para banquetes e comidas na mesa.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2360"
+  ]
+}

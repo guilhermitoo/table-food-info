@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Caminhos do jogo e do BepInEx: ajuste em Valheim.props -->
+  <Import Project="Valheim.props" />
+
+  <PropertyGroup>
+    <!-- Unity 6 é netstandard 2.1. O pacote de referência já vem no SDK do .NET. -->
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>TableFoodInfo</AssemblyName>
+    <RootNamespace>TableFoodInfo</RootNamespace>
+    <Version>1.0.0</Version>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ManagedPath>$(ValheimPath)/valheim_Data/Managed</ManagedPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="$(BepInExPath)/core/BepInEx.dll" Private="false" />
+    <Reference Include="$(BepInExPath)/core/0Harmony.dll" Private="false" />
+    <Reference Include="$(ManagedPath)/assembly_*.dll" Private="false" />
+    <Reference Include="$(ManagedPath)/UnityEngine*.dll" Private="false" />
+    <Reference Include="$(ManagedPath)/Unity.*.dll" Private="false" />
+    <Reference Include="$(ManagedPath)/SoftReferenceableAssets.dll" Private="false" Condition="Exists('$(ManagedPath)/SoftReferenceableAssets.dll')" />
+    <Reference Include="$(ManagedPath)/Splatform.dll" Private="false" Condition="Exists('$(ManagedPath)/Splatform.dll')" />
+  </ItemGroup>
+
+  <Target Name="CheckPaths" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(ManagedPath)/assembly_valheim.dll')" Text="Valheim não encontrado em '$(ValheimPath)'. Ajuste ValheimPath em Valheim.props." />
+    <Error Condition="!Exists('$(BepInExPath)/core/BepInEx.dll')" Text="BepInEx não encontrado em '$(BepInExPath)'. Ajuste BepInExPath em Valheim.props." />
+  </Target>
+
+  <!-- dotnet build -c Release -p:Deploy=true  -> copia a DLL para BepInEx/plugins -->
+  <Target Name="DeployPlugin" AfterTargets="Build" Condition="'$(Deploy)' == 'true'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BepInExPath)/plugins/TableFoodInfo" />
+    <Message Importance="high" Text="Instalado em $(BepInExPath)/plugins/TableFoodInfo" />
+  </Target>
+
+  <!-- Release gera o zip pronto para o Thunderstore / r2modman -->
+  <Target Name="PackThunderstore" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <PropertyGroup>
+      <StageDir>$(MSBuildProjectDirectory)/obj/package</StageDir>
+      <PackageZip>$(MSBuildProjectDirectory)/dist/TableFoodInfo-$(Version).zip</PackageZip>
+    </PropertyGroup>
+    <ItemGroup>
+      <PackageFile Include="$(TargetPath);Thunderstore/manifest.json;Thunderstore/icon.png;README.md;CHANGELOG.md" />
+    </ItemGroup>
+    <RemoveDir Directories="$(StageDir)" />
+    <MakeDir Directories="$(StageDir);$(MSBuildProjectDirectory)/dist" />
+    <Copy SourceFiles="@(PackageFile)" DestinationFolder="$(StageDir)" />
+    <ZipDirectory SourceDirectory="$(StageDir)" DestinationFile="$(PackageZip)" Overwrite="true" />
+    <Message Importance="high" Text="Pacote: $(PackageZip)" />
+  </Target>
+
+</Project>

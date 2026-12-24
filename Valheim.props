@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <!-- Pasta do jogo (onde fica o valheim.exe) -->
+    <ValheimPath Condition="'$(ValheimPath)' == ''">C:/Program Files (x86)/Steam/steamapps/common/Valheim</ValheimPath>
+
+    <!-- Pasta do BepInEx. Com r2modman, use a do perfil, por exemplo:
+         $(APPDATA)/r2modmanPlus-local/Valheim/profiles/Default/BepInEx -->
+    <BepInExPath Condition="'$(BepInExPath)' == ''">$(ValheimPath)/BepInEx</BepInExPath>
+  </PropertyGroup>
+</Project>
